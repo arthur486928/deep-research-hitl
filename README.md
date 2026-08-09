@@ -5,7 +5,7 @@
 
 `deep-research-hitl` is an open-source agent skill designed for LLM CLI agents (such as Google Antigravity / AGY, Claude Code, Cline, OpenHands, and AgentSkills-compliant runners).
 
-It equips agents with a 5-phase protocol for **Multi-Hop Exploration**, **5-Point Adversarial Peer Review**, and **Human-in-the-Loop (HITL)** decision gatekeeping.
+It equips agents with an **adaptive, conversational research wheel** — Multi-Hop **Exploration**, **Diagnostic Review**, and **Human-in-the-Loop (HITL)** steering — whose length and depth scale to the subject instead of following a fixed pipeline.
 
 ---
 
@@ -35,41 +35,50 @@ git clone https://github.com/arthur486928/deep-research-hitl.git .agents/skills/
 
 ---
 
-## 🚀 Architectural Workflow
+## 🚀 Architectural Workflow (Conversational Research Wheel)
+
+Research is **adaptive**, not a fixed pipeline: exploration effort scales with the subject's real complexity, review acts as diagnostics, and the human steers at every meaningful milestone. There is no fixed step count, no preset depth mode, and no budget cap.
 
 ```
- ┌────────────────────────┐     ┌────────────────────────┐     ┌────────────────────────┐
- │ Phase 1: HITL Scope    │────►│ Phase 2: Exploration   │────►│ Phase 3: Adversarial   │
- │ Alignment              │     │ & Traversal            │     │ Peer Review            │
- └────────────────────────┘     └────────────────────────┘     └────────────────────────┘
-                                                                            │
- ┌────────────────────────┐     ┌────────────────────────┐                  │
- │ Phase 5: Final Delivery│◄────│ Phase 4: HITL Steering │◄─────────────────┘
- │ & Synthesis            │     │ Checkpoint             │
- └────────────────────────┘     └────────────────────────┘
+ Scope (brief, collaborative)
+   ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │  THE RESEARCH WHEEL (repeat until the human says "synthesize"): │
+ │                                                              │
+ │  1. EXPLORE   — gather evidence; effort = agent JUDGMENT.     │
+ │  2. UPDATE    — refresh research_notes.md claims DAG +        │
+ │                  open-questions queue + steering log.         │
+ │  3. REVIEW    — rubric + audit script as diagnostics,         │
+ │                  surfacing weak claims as options.            │
+ │  4. CHECKPOINT — present findings, offer where to go next,    │
+ │                  let the human steer (deep-dive / widen /     │
+ │                  pivot / "in depth" / synthesize).            │
+ └──────────────────────────┬────────────────────────────────────┘
+                            ▼
+                  Final Synthesis (only once the human agrees)
 ```
 
-### 1. Scope Alignment (HITL Phase 0)
-The agent verifies research goals, constraints, and non-goals with the human user using interactive tools (e.g. `ask_question`).
+### 1. Scope
+Verify goals, boundaries, and output expectations with the human only where it blocks progress. Open the living `research_notes.md` artifact.
 
-### 2. Multi-Hop Exploration & Traversal
-Constructs a **Claims Directed Acyclic Graph (DAG)** mapping evidence, file references, confidence scores, and unverified assumptions.
+### 2. Adaptive Exploration
+Construct a **Claims DAG** of evidence, file references, confidence scores, and open assumptions. Depth-adapt via judgment: a narrow question saturates fast; a contested, multi-domain subject gets more hops and subagents. **Saturation** (no new claims/confidence/actionable questions) marks a branch exhausted.
 
-### 3. Adversarial Peer Review & Audit
-Spawns a critic pass to score research quality against a 5-point rubric:
-1. *Empirical Grounding* (30%)
-2. *Falsifiability & Testability* (20%)
-3. *Methodological Coherence* (20%)
-4. *Counter-Hypothesis Evaluation* (15%)
-5. *Reproducibility* (15%)
+### 3. Diagnostic Review
+Run a 5-dimension rubric and `verify_claims.py` as diagnostics, not gates:
+1. *Empirical Grounding*
+2. *Falsifiability & Testability*
+3. *Methodological Coherence*
+4. *Counter-Hypothesis Evaluation*
+5. *Reproducibility*
 
-Runs `verify_claims.py` to audit file links and evidence grounding score.
+Low scores become steering *options*, surfaced to the human at the next checkpoint.
 
-### 4. Human-in-the-Loop Gatekeeping
-Presents a progress brief with key trade-offs and halts execution for explicit user steering before final synthesis.
+### 4. Human-in-the-Loop Steering
+At each checkpoint the agent **presents** findings and confidence flags, then **offers** where to go next. The human steers conversationally — proceed to synthesis, deep-dive a branch, widen/narrow scope, or request more depth. The agent obeys and never overrides.
 
 ### 5. Artifact Delivery
-Delivers a publication-ready markdown report with verified `file://` references.
+When the human agrees to proceed, deliver a clean, publication-ready markdown report with verified `file://` references, clearly separating confirmed claims from open/speculative ones.
 
 ---
 

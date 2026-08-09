@@ -1,6 +1,6 @@
 # Adversarial Research Review Rubric
 
-Use this rubric during **Phase 3 (Adversarial Review)** of the `deep-research-hitl` skill. Every claim made in the research synthesis must be evaluated against these 5 dimensions before presenting recommendations to the human user.
+Use this rubric during the **REVIEW** step of the research wheel. It is a *diagnostic checklist*, not a hard pass/fail gate. The goal is to surface weaknesses — unsupported claims, blind spots, confirmation bias, missing counter-hypotheses — so the agent can present them to the human as steering *options* ("this claim is currently unsupported — want me to firm it up?"). There is no fixed score threshold that forces re-entry into exploration; review simply tells you where the evidence is fragile.
 
 ---
 
@@ -39,6 +39,8 @@ Use this rubric during **Phase 3 (Adversarial Review)** of the `deep-research-hi
 
 ---
 
-## Overall Evaluation Thresholds
-- **Pass Threshold (80/100):** Ready for Human-in-the-Loop review checkpoint.
-- **Revision Required (<80/100):** Re-enter **Phase 2 (Exploration)** to gather missing evidence or address counter-hypotheses before engaging the user.
+## Using Review Findings Diagnostically
+
+- **Surface, don't sentence.** Low scores on any dimension identify *candidates* for the next cycle — the agent should name them at the next CHECKPOINT and let the human decide whether to firm them up, adjust scope, or proceed.
+- **Saturation read across cycles:** if a branch under review adds no new claims, no raised confidence, and no newly actionable questions, treat it as exhausted; stop recommending it. Distinguish that from "the human wants this in depth," which loosens the threshold and keeps the branch open.
+- **Confidence flags in the brief:** when presenting progress, call out low-confidence or unsupported claims explicitly, and offer the adjacent option ("want me to firm this up, widen, or proceed?").
